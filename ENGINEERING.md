@@ -212,9 +212,10 @@ is a breaking change too, and needs a major version.
   to follow the supported toolchain is not by itself a breaking change and needs no major version.
   Raising it for another reason is a breaking change.
 - `.github/workflows/ci.yml` is the place that says what CI runs; this file does not restate it.
-  The policy needs three facts. CI builds and tests with Xcode 26.6 only. The one iOS runtime it
-  runs is iOS 26.5. iOS 17.5 runs locally before a release (CONTRIBUTING.md, "Releases"). No job
-  builds with Swift 6.2, the oldest compiler line the manifest allows.
+  The policy needs three facts. CI builds with Xcode 26.6, and one cell of the `test` job builds
+  and tests the package with Xcode 26.3 too. The iOS runtimes it runs are 26.5 and, for the tests
+  of the package, 18.6; no job runs iOS 17. No job builds with Swift 6.2.0: Xcode 26.3 has Swift
+  6.2.4, a later patch of the oldest compiler line the manifest allows.
 - The gates below were tried with the failure each advertises, on Xcode 26.6 and iOS 26.5. The
   `test` job counts the test methods of `Tests` and fails unless every one ran and passed and none
   skipped: a lost class and a test that skips itself passed the coverage floor alone. A race fails
@@ -224,7 +225,7 @@ is a breaking change too, and needs a major version.
   step of the `test` job, and none of the Debug routes sees it.
 - "Oldest tested runtime" and "oldest supported version" are different statements. The supported
   version is a promise: the platform the manifest declares. The tested runtime is evidence: the
-  oldest runtime a test has run on. That is iOS 17.5 against a promise of iOS 17.0.
+  oldest runtime the tests run on. That is iOS 18.6 against a promise of iOS 17.0.
 - No third-party dependency without the maintainer's approval. `Scripts/check-manifest.sh` fails on
   every dependency but the approved one, DMCore at the URL that the script holds, from 1.0.0 up to
   the next major version, on a plugin used by any target, on a plugin target and on a binary target

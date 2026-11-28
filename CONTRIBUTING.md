@@ -6,8 +6,9 @@ compatibility and release policy.
 
 ## Build and test
 
-You need Xcode 26 or later (Swift 6.2) and an iOS simulator. CI builds and tests with Xcode 26.6.
-The library is for iOS only, so its tests run on a simulator, with warnings as errors:
+You need Xcode 26 or later (Swift 6.2) and an iOS simulator. CI builds and tests with Xcode 26.6,
+and runs the package's tests on iOS 18.6 with Xcode 26.3 too. The library is for iOS only, so its
+tests run on a simulator, with warnings as errors:
 
 ```bash
 xcodebuild test -scheme DMVariableBlurView -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' -enableCodeCoverage YES SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO
@@ -184,13 +185,11 @@ merge first, then tag. Before the tag is pushed:
    It cannot tell a line that a new compiler reworded from a line that the code changed, so both
    count. Run `Scripts/check-api.sh` first, since the baseline is the interface of the library
    only while that check passes.
-3. The tests of the package and of the example app pass on an iOS 17 simulator, the oldest version
-   the package supports. CI runs iOS 26.5 only, so this run is local:
-   `xcodebuild test -scheme DMVariableBlurView -destination 'platform=iOS Simulator,name=iPhone 14,OS=17.5'`,
-   and the same destination for the example's scheme. The snapshot references of iOS 17.5 were
-   recorded on that iPhone 14 and only this local run compares them: CI compares the set of the
-   iPhone 17 on iOS 26.5. The references of iOS 18.6 were recorded on an iPhone 16 and are local
-   too: the same command with `name=iPhone 16,OS=18.6` compares them. Another device records a set
+3. The tests of the example app pass on an iOS 18.6 simulator. CI runs the package's tests on that
+   runtime, and the example app on iOS 26.5 only, so this run is local:
+   `xcodebuild test -project Examples/DMVariableBlurViewExample/DMVariableBlurViewExample.xcodeproj -scheme DMVariableBlurViewExample -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.6'`.
+   The snapshot references of iOS 18.6 were recorded on that iPhone 16 and only this local run
+   compares them: CI compares the set of the iPhone 17 on iOS 26.5. Another device records a set
    of its own on its first run and fails once.
 
 On the tag, the release workflow runs the check, makes sure the tagged commit is on `main`, runs the
