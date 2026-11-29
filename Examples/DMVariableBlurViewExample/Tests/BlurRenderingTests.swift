@@ -5,7 +5,7 @@ import XCTest
 /// What the library draws, measured on pixels inside the host app.
 ///
 /// Thresholds are relative to the reference strip of `RenderingHarness`. Measured on
-/// iOS 17.5, 18.6 and 26.5 with radius 6 over two-point stripes:
+/// iOS 18.6 and 26.5 with radius 6 over two-point stripes:
 /// - a blurred band measures 0.00 to 0.03; the tests accept up to 0.10;
 /// - the clear edge of the top and bottom modes measures 0.93 (0.85 on iOS 26.5); the
 ///   tests ask for 0.60;

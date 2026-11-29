@@ -4,7 +4,7 @@ A blur whose radius changes from row to row, for SwiftUI and UIKit.
 
 [![CI](https://github.com/nikolay-dementiev/DMVariableBlurView/actions/workflows/ci.yml/badge.svg)](https://github.com/nikolay-dementiev/DMVariableBlurView/actions/workflows/ci.yml)
 [![Swift 6.2+](https://img.shields.io/badge/Swift-6.2%2B-orange?style=flat-square)](#requirements)
-[![Platforms](https://img.shields.io/badge/Platforms-iOS_17%2B-yellowgreen?style=flat-square)](#requirements)
+[![Platforms](https://img.shields.io/badge/Platforms-iOS_18%2B-yellowgreen?style=flat-square)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fnikolay-dementiev%2FDMVariableBlurView.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fnikolay-dementiev%2FDMVariableBlurView?ref=badge_shield)
 [![Commit activity](https://img.shields.io/github/commit-activity/y/nikolay-dementiev/DMVariableBlurView)](https://github.com/nikolay-dementiev/DMVariableBlurView/graphs/commit-activity)
@@ -89,15 +89,15 @@ Whether to ship it is your decision.
 ## Requirements
 
 - Swift 6.2 or later, which is Xcode 26 or later.
-- iOS 17 or later.
+- iOS 18 or later.
 
 What each version is verified with:
 
 | What | How |
 |---|---|
 | iOS 26.5 (Xcode 26.6) | the tests of the package and of the example app, the snapshot tests among them, run on simulators in CI |
-| iOS 17.5 (Xcode 27.2) | the same tests run on a simulator before each release; they ran for 2.1.0 |
-| iOS 18.6 (Xcode 27.2) | the same tests, with the snapshot references of that runtime, ran on a simulator for 2.1.0 |
+| iOS 18.6 (Xcode 26.3) | the tests of the package run on a simulator in CI |
+| iOS 18.6 (Xcode 27.2) | the tests of the package and of the example app, with the snapshot references of that runtime, ran on a simulator for 2.2.0; those of the example app run again before each release |
 
 ## Installation
 
@@ -112,9 +112,9 @@ import PackageDescription
 
 let package = Package(
     name: "MyApp",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS(.v18)],
     dependencies: [
-        .package(url: "https://github.com/nikolay-dementiev/DMVariableBlurView.git", from: "2.1.0")
+        .package(url: "https://github.com/nikolay-dementiev/DMVariableBlurView.git", from: "2.2.0")
     ],
     targets: [
         .target(
@@ -394,9 +394,8 @@ How the package is tested:
   spies, the failure reports, and the views through their public API.
 - Tests hosted in the example app: they render the blur in a window over a striped scene and
   measure how sharp each of twenty bands is, also after the appearance changes and after the
-  direction changes. Snapshot tests compare the picture with references recorded on an iPhone 14
-  with iOS 17.5, an iPhone 16 with iOS 18.6 and an iPhone 17 with iOS 26.5; CI compares the
-  iPhone 17 set only.
+  direction changes. Snapshot tests compare the picture with references recorded on an iPhone 16
+  with iOS 18.6 and an iPhone 17 with iOS 26.5; CI compares the iPhone 17 set only.
 - UI tests: the app switches to the dark appearance and a screenshot is measured, and a tap
   reaches a button under a blur that lets touches through.
 - CI also lints, checks the public interface against a committed baseline, builds a consumer
@@ -406,8 +405,8 @@ How the package is tested:
 
 DMVariableBlurView follows semantic versioning. [CHANGELOG.md](CHANGELOG.md) records every
 release. From the release after 1.1.0 on, every breaking change, as ENGINEERING.md defines it,
-needs a major version, and a fix of behaviour is one; [ENGINEERING.md](ENGINEERING.md) has the
-rules.
+needs a major version, and a fix of behaviour is one. The one exception is the iOS floor, which
+2.2.0 raised to 18 in a minor version; [ENGINEERING.md](ENGINEERING.md) has the rules.
 
 Coming from 1.0.x: no declaration was removed, and the UIKit class is now `final`, which no
 code outside the package could notice because it was never `open`. Some behaviour changed,

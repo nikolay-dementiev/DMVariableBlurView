@@ -33,11 +33,12 @@ final class SnapshotReferenceTests: XCTestCase {
 
     func test_current_environmentAndVersion_namesTheDeviceWithoutSpacesAndTheVersion() throws {
         let sut = try SnapshotReference.current(
-            environment: ["SIMULATOR_DEVICE_NAME": "iPhone 14 Pro Max"],
-            version: OperatingSystemVersion(majorVersion: 17, minorVersion: 5, patchVersion: 1)
+            environment: ["SIMULATOR_DEVICE_NAME": "iPhone 16 Pro Max"],
+            // A version that no simulator reports: only the injected one gives this name.
+            version: OperatingSystemVersion(majorVersion: 31, minorVersion: 4, patchVersion: 1)
         )
 
-        XCTAssertEqual(sut, makeSUT(device: "iPhone14ProMax", major: 17, minor: 5))
+        XCTAssertEqual(sut, makeSUT(device: "iPhone16ProMax", major: 31, minor: 4))
     }
 
     func test_current_deviceNameMissing_throwsAMessageThatNamesTheVariable() {

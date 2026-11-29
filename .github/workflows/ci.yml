@@ -98,6 +98,10 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    # The iOS 26.5 cell runs every step. The iOS 18.6 cell tests the package on the supported
+    # minimum: the image of macos-15 has that runtime beside Xcode 26, and the image of macos-26
+    # has iOS 26 runtimes only. The steps that one toolchain is enough for run where the matrix
+    # sets full to true.
     strategy:
       fail-fast: false
       matrix:
@@ -107,6 +111,13 @@ jobs:
             xcode: /Applications/Xcode_26.6.app
             device: iPhone 17
             os: "26.5"
+            full: true
+          - name: iOS 18.6
+            runner: macos-15
+            xcode: /Applications/Xcode_26.3.app
+            device: iPhone 16
+            os: "18.6"
+            full: false
     env:
       DEVELOPER_DIR: ${{ matrix.xcode }}/Contents/Developer
     steps:
@@ -144,16 +155,16 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p .build/results/ci
-          xcodebuild clean build-for-testing \
+          xcodebuild build-for-testing \
             -scheme DMVariableBlurView \
-            -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -enableCodeCoverage YES \
             ARCHS=arm64 \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO \
             | tee .build/results/ci/package.log
-      # The rule that finds unused imports needs the compiler commands of a clean build. It reads
-      # the log of the build and not the simulator, so it runs while the simulator still boots.
+      # The rule that finds unused imports needs the compiler commands of every file. A hosted
+      # runner starts with no build products, so the build above has them all. The rule reads the
+      # log of the build and not the simulator, so it runs while the simulator still boots.
       - name: Find unused imports
         run: Scripts/lint.sh --analyze .build/results/ci/package.log
       - name: Wait for the simulator
@@ -163,12 +174,19 @@ jobs:
           cat "$sim/log" >&2
           [ -f "$sim/status" ] && [ "$(cat "$sim/status")" = 0 ] || { echo "The simulator did not boot." >&2; exit 1; }
           echo "SIMULATOR=$(cat "$sim/udid")" >> "$GITHUB_ENV"
+      # When a build or a test step finds no destination, this output says what Xcode saw. It runs
+      # after a failed step too.
+      - name: Show what Xcode offers
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcodebuild -showdestinations -scheme DMVariableBlurView
       - name: Test the package
         run: |
           set -o pipefail
           xcodebuild test-without-building \
             -scheme DMVariableBlurView \
-            -sdk iphonesimulator \
             -destination "platform=iOS Simulator,id=$SIMULATOR" \
             -enableCodeCoverage YES \
             -resultBundlePath .build/results/ci/package.xcresult \
@@ -182,6 +200,7 @@ jobs:
         run: Scripts/count-tests.sh --label package .build/results/ci/package.xcresult 'Tests/*.swift'
       # The tests run in Debug. This build proves that the release configuration compiles.
       - name: Build the library for release
+        if: ${{ matrix.full }}
         run: |
           xcodebuild build \
             -scheme DMVariableBlurView \
@@ -189,14 +208,16 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=YES SWIFT_SUPPRESS_WARNINGS=NO
-      # The floor was measured with the toolchain of this job, Xcode 26.6.
+      # The floor was measured with the toolchain of the iOS 26.5 cell, Xcode 26.6.
       - name: Check the coverage floor
+        if: ${{ matrix.full }}
         run: Scripts/coverage-gate.sh .build/results/ci/package.xcresult
       - name: Export library coverage
+        if: ${{ matrix.full }}
         run: Scripts/export-coverage.sh .build/results/ci/package.xcresult DMVariableBlurView "$RUNNER_TEMP/coverage.lcov"
       - name: Upload coverage to Codecov
         # Forks and Dependabot cannot request the OIDC credentials used for this upload.
-        if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: matrix.full && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         # Codecov is a report, not a gate: an outage or a failed token request must not fail the job.
         continue-on-error: true
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

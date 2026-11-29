@@ -30,8 +30,9 @@ repository and states none of its own. Report each finding in the format of
   (ENGINEERING.md, "An added overload")
   (ENGINEERING.md, "where a raw value or `allCases` depends on it")
 - A breaking change without the maintainer's decision, an entry in `CHANGELOG.md` and a major
-  version. For a change of behaviour the notes declare it in a `### Breaking changes` subsection,
-  because no script sees behaviour.
+  version (a minor version may carry one of them, the raise of the iOS floor to 18). For a change
+  of behaviour the notes declare it in a `### Breaking changes` subsection, because no script
+  sees behaviour.
   (ENGINEERING.md, "A breaking change needs the maintainer's decision")
   (CONTRIBUTING.md, "Every breaking change, as ENGINEERING.md defines it, needs a new major
   version")
