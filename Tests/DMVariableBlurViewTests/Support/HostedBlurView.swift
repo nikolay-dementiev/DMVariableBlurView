@@ -154,7 +154,7 @@ extension XCTestCase {
     /// Compares the mask of a hosted blur view with a recorded profile, row by row.
     ///
     /// The tolerance of one step of 255 covers rounding in the renderer. The recorded
-    /// profiles came out identical on three iOS versions.
+    /// profiles came out identical on iOS 18.6 and 26.5.
     @MainActor
     func assertMaskProfile(
         of sut: HostedBlurView,
