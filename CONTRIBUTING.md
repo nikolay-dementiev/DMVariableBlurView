@@ -163,7 +163,9 @@ merge first, then tag. Before the tag is pushed:
    README asks for `from: "<version>"` in the same change as the heading:
    `Scripts/check-manifest.sh` compares it with the newest dated heading.
 2. Every breaking change, as ENGINEERING.md defines it, needs a new major version, with no
-   exception for a small one. A removed or changed line of the interface is one:
+   exception for a small one. The one change that a minor version may carry is the raise of the
+   iOS floor to 18 (ENGINEERING.md, "Toolchain and platforms"). A removed or changed line of the
+   interface is a breaking change:
    `Scripts/check-api.sh --since <previous version>` lists them. A change of behaviour is another,
    and the notes of the release declare it in a `### Breaking changes` heading, because no script
    can see behaviour: a heading of any level, or a line in bold, in any letter case, whose first

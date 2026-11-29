@@ -98,6 +98,7 @@ What each version is verified with:
 | iOS 26.5 (Xcode 26.6) | the tests of the package and of the example app, the snapshot tests among them, run on simulators in CI |
 | iOS 18.6 (Xcode 26.3) | the tests of the package run on a simulator in CI |
 | iOS 18.6 (Xcode 27.2) | the tests of the package and of the example app, with the snapshot references of that runtime, ran on a simulator for 2.1.0; those of the example app run again before each release |
+
 ## Installation
 
 ### Swift Package Manager
@@ -404,8 +405,8 @@ How the package is tested:
 
 DMVariableBlurView follows semantic versioning. [CHANGELOG.md](CHANGELOG.md) records every
 release. From the release after 1.1.0 on, every breaking change, as ENGINEERING.md defines it,
-needs a major version, and a fix of behaviour is one; [ENGINEERING.md](ENGINEERING.md) has the
-rules.
+needs a major version, and a fix of behaviour is one. The one exception is the iOS floor, which
+2.2.0 raised to 18 in a minor version; [ENGINEERING.md](ENGINEERING.md) has the rules.
 
 Coming from 1.0.x: no declaration was removed, and the UIKit class is now `final`, which no
 code outside the package could notice because it was never `open`. Some behaviour changed,
