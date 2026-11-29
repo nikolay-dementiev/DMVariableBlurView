@@ -22,8 +22,9 @@ belongs to one of three classes:
 The rule is strict and has no carve-out: every change of observable behaviour is breaking. That
 includes a crash that stops happening and a behaviour brought back in line with the documentation.
 A breaking change needs the maintainer's decision, an entry in `CHANGELOG.md`, with a change of
-behaviour declared in a `### Breaking changes` subsection, and a major version. This is stricter
-than a reading of semantic versioning that allows a patch release for a fix of a bug.
+behaviour declared in a `### Breaking changes` subsection, and a major version; the one exception
+to the major version is the iOS floor of "Toolchain and platforms". This is stricter than a reading
+of semantic versioning that allows a patch release for a fix of a bug.
 
 | Change | Class | Release |
 |---|---|---|
@@ -35,6 +36,8 @@ than a reading of semantic versioning that allows a patch release for a fix of a
 | An added overload | additive, or breaking if an existing call now resolves to it or becomes ambiguous | minor or major |
 | Depending on a new major version of a dependency, DMCore being the one the package has | breaking | major |
 | Raising the minimum version of a dependency within the same major | additive or breaking, see below | minor or major |
+| Raising the iOS floor to iOS 18, the one exception of "Toolchain and platforms" | breaking, by exception | minor |
+| Raising any other platform floor | breaking | major |
 | A CI or tool pin that leaves the compiler of the `api` job alone, such as a runner image or the SwiftLint version | none | patch, or no release |
 | A pure refactor | none | patch, or no release |
 | A crash that stops happening | breaking | major |
@@ -206,16 +209,21 @@ is a breaking change too, and needs a major version.
 
 - The manifest declares `swift-tools-version: 6.2` and the Swift 6 language mode, so the package
   needs Swift 6.2, which is Xcode 26 or later. `ExistentialAny` is on in both targets.
-- The supported platform is iOS 17.0 and later. The manifest declares no other platform.
-  Raising the platform floor is a breaking change.
+- The supported platform is iOS 18.0 and later. The manifest declares no other platform.
+- Raising the platform floor is a breaking change and needs a major version, with one exception.
+  By the maintainer's decision of 2026-11-29 the iOS floor may rise to the minimum that the
+  maintainer's libraries support and test in CI (iOS 18; CI runs iOS 18.6) in a minor version,
+  with a `CHANGELOG.md` entry under "Changed". A package or app that declares iOS 17 and depends
+  on this library with `from:` then fails to build; it has to stay below that version.
+  Raising any other platform floor stays breaking.
 - The package supports current Xcode only. Raising the `swift-tools-version`
   to follow the supported toolchain is not by itself a breaking change and needs no major version.
   Raising it for another reason is a breaking change.
 - `.github/workflows/ci.yml` is the place that says what CI runs; this file does not restate it.
   The policy needs three facts. CI builds with Xcode 26.6, and one cell of the `test` job builds
   and tests the package with Xcode 26.3 too. The iOS runtimes it runs are 26.5 and, for the tests
-  of the package, 18.6; no job runs iOS 17. No job builds with Swift 6.2.0: Xcode 26.3 has Swift
-  6.2.4, a later patch of the oldest compiler line the manifest allows.
+  of the package, 18.6. No job builds with Swift 6.2.0: Xcode 26.3 has Swift 6.2.4, a later patch
+  of the oldest compiler line the manifest allows.
 - The gates below were tried with the failure each advertises, on Xcode 26.6 and iOS 26.5. The
   `test` job counts the test methods of `Tests` and fails unless every one ran and passed and none
   skipped: a lost class and a test that skips itself passed the coverage floor alone. A race fails
@@ -225,7 +233,7 @@ is a breaking change too, and needs a major version.
   step of the `test` job, and none of the Debug routes sees it.
 - "Oldest tested runtime" and "oldest supported version" are different statements. The supported
   version is a promise: the platform the manifest declares. The tested runtime is evidence: the
-  oldest runtime the tests run on. That is iOS 18.6 against a promise of iOS 17.0.
+  oldest runtime the tests run on. That is iOS 18.6 against a promise of iOS 18.0.
 - No third-party dependency without the maintainer's approval. `Scripts/check-manifest.sh` fails on
   every dependency but the approved one, DMCore at the URL that the script holds, from 1.0.0 up to
   the next major version, on a plugin used by any target, on a plugin target and on a binary target

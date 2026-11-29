@@ -98,8 +98,6 @@ What each version is verified with:
 | iOS 26.5 (Xcode 26.6) | the tests of the package and of the example app, the snapshot tests among them, run on simulators in CI |
 | iOS 18.6 (Xcode 26.3) | the tests of the package run on a simulator in CI |
 | iOS 18.6 (Xcode 27.2) | the tests of the package and of the example app, with the snapshot references of that runtime, ran on a simulator for 2.1.0; those of the example app run again before each release |
-| iOS 17.5 (Xcode 27.2) | the tests of the package and of the example app ran on a simulator for 2.1.0 |
-
 ## Installation
 
 ### Swift Package Manager
@@ -395,9 +393,8 @@ How the package is tested:
   spies, the failure reports, and the views through their public API.
 - Tests hosted in the example app: they render the blur in a window over a striped scene and
   measure how sharp each of twenty bands is, also after the appearance changes and after the
-  direction changes. Snapshot tests compare the picture with references recorded on an iPhone 14
-  with iOS 17.5, an iPhone 16 with iOS 18.6 and an iPhone 17 with iOS 26.5; CI compares the
-  iPhone 17 set only.
+  direction changes. Snapshot tests compare the picture with references recorded on an iPhone 16
+  with iOS 18.6 and an iPhone 17 with iOS 26.5; CI compares the iPhone 17 set only.
 - UI tests: the app switches to the dark appearance and a screenshot is measured, and a tap
   reaches a button under a blur that lets touches through.
 - CI also lints, checks the public interface against a committed baseline, builds a consumer
