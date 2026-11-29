@@ -1,5 +1,5 @@
 // Recorded from release 1.0.0 of the library: the alpha of every row of the 100-row mask
-// image, top row first. iOS 17.5, 18.6 and 26.5 gave the same values.
+// image, top row first. iOS 18.6 and 26.5 gave the same values.
 
 /// Recorded mask profiles. The mask sets the blur radius of every row: 255 is the full
 /// radius, 0 is no blur.

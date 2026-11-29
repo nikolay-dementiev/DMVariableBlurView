@@ -4,8 +4,8 @@ import UIKit
 import XCTest
 
 /// Pictures of the blur over the striped scene of `RenderingHarness`, compared with
-/// references recorded on an iPhone 14 with iOS 17.5, an iPhone 16 with iOS 18.6 and an
-/// iPhone 17 with iOS 26.5. CI compares the set of the iPhone 17 only.
+/// references recorded on an iPhone 16 with iOS 18.6 and an iPhone 17 with iOS 26.5. CI
+/// compares the set of the iPhone 17 only.
 ///
 /// The band tests decide on every OS whether a mode works. These tests catch a change of
 /// the picture on the devices and OS versions that have references: the course of the transition, the
@@ -15,7 +15,7 @@ import XCTest
 /// - **Names.** `<name>_<device>_ios<major>_<minor>` (`SnapshotReference`), in
 ///   `Examples/DMVariableBlurViewExample/Snapshots`. Every device and every OS has its own
 ///   references: iOS 26.5 draws four of the five scenes with 4 to 6 % of the pixels over
-///   Delta E 2 against 17.5 and 18.6, which draw the same pictures.
+///   Delta E 2 against iOS 18.6.
 /// - **Recording.** Locally a new device or OS records its references and fails once, and so
 ///   does a missing reference of a device and OS that has the others. CI never records: when
 ///   the variable `CI` is set (xcodebuild hands `TEST_RUNNER_CI` to the test process as `CI`),
@@ -25,18 +25,17 @@ import XCTest
 ///   snapshots sets it, and there a missing reference fails.
 /// - **Tolerance.** A pixel matches when its colour is within a Delta E of 2 of the
 ///   reference, and 99 % of the pixels must match. The device that recorded a reference
-///   renders it again byte for byte on iOS 17.5 and 18.6, and on iOS 26.5 within one level of
-///   a channel in a few pixels; another device of the same OS stayed within Delta E 2 in
-///   every pixel. On iOS 17.5 and 26.5 each of these faults puts at least 5 % of the
-///   pixels over Delta E 2 and fails: the system blur in place of the variable blur, its
-///   tint left visible, the top mode drawn as the bottom mode, a clear area 40 points
-///   longer, a center band wider than asked, half the radius (except in the full mode,
-///   where any radius flattens the stripes), edges not normalized, a blur 20 points
-///   shorter, no blur. A mask one step of 255 lower is a smaller fault: it puts 0.5 % of the
-///   top picture over Delta E 2 on iOS 26.5, which passes, and 1.9 % on iOS 17.5, which fails.
-///   The focused picture, the last 60 rows of the overlay (340 up to 400), where the blur
-///   fades out, puts 3.4 % over Delta E 2 on iOS 26.5 and 13.9 % on iOS 17.5, and fails on
-///   both. The shares are a plain Lab difference, measured on an iPhone 17 and an iPhone 14.
+///   renders it again byte for byte on iOS 18.6, and on iOS 26.5 within one level of a
+///   channel in a few pixels; another device of the same OS stayed within Delta E 2 in every
+///   pixel. On iOS 26.5 each of these faults puts at least 5 % of the pixels over Delta E 2
+///   and fails: the system blur in place of the variable blur, its tint left visible, the top
+///   mode drawn as the bottom mode, a clear area 40 points longer, a center band wider than
+///   asked, half the radius (except in the full mode, where any radius flattens the
+///   stripes), edges not normalized, a blur 20 points shorter, no blur. A mask one step of
+///   255 lower is a smaller fault: it puts 0.5 % of the top picture over Delta E 2 on
+///   iOS 26.5, which passes. The focused picture, the last 60 rows of the overlay (340 up to
+///   400), where the blur fades out, puts 3.4 % over Delta E 2 on iOS 26.5, and fails. The
+///   shares are a plain Lab difference, measured on an iPhone 17.
 /// - **Scale.** The capture has a scale of 1, so it does not show the scale the backdrop
 ///   renders at; the package tests pin that value.
 final class BlurSnapshotTests: XCTestCase {
