@@ -832,7 +832,7 @@ else
             echo "import PackageDescription"
             echo "let package = Package("
             echo "    name: \"ReadmeSnippets\","
-            echo "    platforms: [.iOS(.v17)],"
+            echo "    platforms: [.iOS(.v18)],"
             echo "    products: [.library(name: \"ReadmeSnippets\", targets: [$(printf '"%s", ' "${IOS_BLOCKS[@]}")])],"
             echo "    dependencies: [.package(name: \"DMVariableBlurView\", path: \"$ROOT\")],"
             echo "    targets: ["

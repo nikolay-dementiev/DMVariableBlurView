@@ -4,7 +4,7 @@ A blur whose radius changes from row to row, for SwiftUI and UIKit.
 
 [![CI](https://github.com/nikolay-dementiev/DMVariableBlurView/actions/workflows/ci.yml/badge.svg)](https://github.com/nikolay-dementiev/DMVariableBlurView/actions/workflows/ci.yml)
 [![Swift 6.2+](https://img.shields.io/badge/Swift-6.2%2B-orange?style=flat-square)](#requirements)
-[![Platforms](https://img.shields.io/badge/Platforms-iOS_17%2B-yellowgreen?style=flat-square)](#requirements)
+[![Platforms](https://img.shields.io/badge/Platforms-iOS_18%2B-yellowgreen?style=flat-square)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fnikolay-dementiev%2FDMVariableBlurView.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fnikolay-dementiev%2FDMVariableBlurView?ref=badge_shield)
 [![Commit activity](https://img.shields.io/github/commit-activity/y/nikolay-dementiev/DMVariableBlurView)](https://github.com/nikolay-dementiev/DMVariableBlurView/graphs/commit-activity)
@@ -89,7 +89,7 @@ Whether to ship it is your decision.
 ## Requirements
 
 - Swift 6.2 or later, which is Xcode 26 or later.
-- iOS 17 or later.
+- iOS 18 or later.
 
 What each version is verified with:
 
@@ -113,7 +113,7 @@ import PackageDescription
 
 let package = Package(
     name: "MyApp",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS(.v18)],
     dependencies: [
         .package(url: "https://github.com/nikolay-dementiev/DMVariableBlurView.git", from: "2.1.0")
     ],
