@@ -3,6 +3,19 @@
 All notable changes to DMVariableBlurView are recorded in this file. The format follows Keep a
 Changelog 1.1.0, and versions follow Semantic Versioning 2.0.0.
 
+## [2.2.0] - 2026-11-29
+
+### Changed
+
+- The minimum is iOS 18: `Package.swift` declares `.iOS(.v18)`, where 2.1.0 declared `.iOS(.v17)`.
+  No public declaration and no behaviour changes. By the maintainer's decision of 2026-11-29 the
+  iOS floor may rise to the minimum that the maintainer's libraries support and test in CI in a
+  minor version. A package or app that declares iOS 17 and depends on this library with `from:`
+  then fails to build, because Swift Package Manager does not choose a version by platform; it
+  has to stay below 2.2.0, for example with `.upToNextMinor(from: "2.1.0")`. 2.1.0 is the last
+  version for iOS 17. Raising any other platform floor stays breaking.
+- CI tests the package on iOS 18.6 and 26.5.
+
 ## [2.1.0] - 2026-11-27
 
 ### Added
@@ -144,7 +157,8 @@ Behaviour changes. None of them removes a declaration; each one is pinned by a t
 - First release: `DMVariableBlurView` for SwiftUI and `DMVariableBlurUIView` for UIKit, with
   four blur directions.
 
-[Unreleased]: https://github.com/nikolay-dementiev/DMVariableBlurView/compare/2.1.0...HEAD
+[Unreleased]: https://github.com/nikolay-dementiev/DMVariableBlurView/compare/2.2.0...HEAD
+[2.2.0]: https://github.com/nikolay-dementiev/DMVariableBlurView/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/nikolay-dementiev/DMVariableBlurView/compare/2.0.0...2.1.0
 [2.0.0]: https://github.com/nikolay-dementiev/DMVariableBlurView/compare/1.1.0...2.0.0
 [1.1.0]: https://github.com/nikolay-dementiev/DMVariableBlurView/compare/1.0.0...1.1.0

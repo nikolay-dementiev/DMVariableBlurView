@@ -113,7 +113,7 @@ let package = Package(
     name: "MyApp",
     platforms: [.iOS(.v18)],
     dependencies: [
-        .package(url: "https://github.com/nikolay-dementiev/DMVariableBlurView.git", from: "2.1.0")
+        .package(url: "https://github.com/nikolay-dementiev/DMVariableBlurView.git", from: "2.2.0")
     ],
     targets: [
         .target(
