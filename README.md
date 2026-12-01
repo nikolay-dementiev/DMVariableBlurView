@@ -412,6 +412,13 @@ One example for each command that this repository runs through DMDevKit, at the 
 statuses are in
 [the command reference on DMDevKit's main branch](https://github.com/nikolay-dementiev/DMDevKit/blob/main/Documentation/CLI.md).
 
+The two commands that read a result bundle, `export-coverage` and `count-tests`, need the bundle of a
+package test run. This writes it:
+
+```sh
+xcodebuild test -scheme DMVariableBlurView -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' -enableCodeCoverage YES -resultBundlePath .build/results/ci/package.xcresult
+```
+
 <details>
 <summary><code>devkit lint</code>: lints the repository with the pinned SwiftLint</summary>
 
