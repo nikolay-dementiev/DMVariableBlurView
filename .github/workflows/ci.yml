@@ -23,7 +23,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Which jobs a change needs. Scripts/ci-changes.sh decides, for two groups: the heavy jobs
+  # Which jobs a change needs. ci-changes of DMDevKit decides, at the commit of DMDevKit that
+  # Tools/Package.resolved pins, for the two groups that devkit.conf names: the heavy jobs
   # (test, example and thread-sanitizer), which build and test the code on simulators, and
   # the light ones (lint, docs, api and consumer). A pull request or a push to main that
   # changes documents only skips the heavy jobs, and one that changes only files that no job reads
@@ -43,15 +44,40 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # A filter that never skips looks the same as one that is right, so its rules are tried on
-      # lists of paths that must skip and on lists that must not, on every run, before the real one.
+      # The lockfile of the tools is the one place that holds the version of DMDevKit, so the
+      # commit is read from it. Anything but one full commit name fails the step: an empty ref
+      # would check out the default branch instead of the pinned commit.
+      - name: Read the DMDevKit revision
+        id: devkit
+        run: |
+          revision="$(python3 -I -c 'import json, sys
+          pins = [pin for pin in json.load(open(sys.argv[1]))["pins"] if pin["identity"] == "dmdevkit"]
+          len(pins) == 1 or sys.exit("Tools/Package.resolved needs one dmdevkit pin")
+          print(pins[0]["state"]["revision"])' Tools/Package.resolved)"
+          case "$revision" in
+            *[!0123456789abcdef]*) echo "The DMDevKit revision is not a commit name." >&2; exit 1 ;;
+          esac
+          [ "${#revision}" -eq 40 ] || { echo "The DMDevKit revision is not a commit name." >&2; exit 1; }
+          echo "DMDevKit revision: $revision"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      # This job has no Swift: run.sh of this checkout runs the command with Bash.
+      - name: Check out DMDevKit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: nikolay-dementiev/DMDevKit
+          ref: ${{ steps.devkit.outputs.revision }}
+          path: .dmdevkit
+          persist-credentials: false
+      # A job that is in no group, or does not ask for the answer of its group, would run
+      # unfiltered or skip with no reason, so the workflow is checked on every run, before the
+      # answer. DMDevKit's own CI tries the rules of the decision.
       - name: Check the change filter
-        run: Scripts/ci-changes.sh --self-test
-      # The script lists the paths in this log, and a rename lists both: the old one may be code that
-      # the new one hides. A diff that fails is a warning and runs every job, so that a diff that
-      # always fails does not end the saving with no sign. The base is the one a pull request is
-      # based on, or the commit main was at before a push; a tag, a schedule and a manual run have
-      # no use for it and are not filtered.
+        run: .dmdevkit/Sources/devkit/Resources/run.sh ci-changes --check-workflow
+      # The command lists the paths in this log, and a rename lists both: the old one may be code
+      # that the new one hides. A diff that fails is a warning and runs every job, so that a diff
+      # that always fails does not end the saving with no sign. The base is the one a pull request
+      # is based on, or the commit main was at before a push; a tag, a schedule and a manual run
+      # have no use for it and are not filtered.
       - name: List what the change touches
         id: filter
         env:
@@ -60,7 +86,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -o pipefail
-          Scripts/ci-changes.sh "$EVENT" "$BASE" "$REF" | tee -a "$GITHUB_OUTPUT"
+          .dmdevkit/Sources/devkit/Resources/run.sh ci-changes "$EVENT" "$BASE" "$REF" | tee -a "$GITHUB_OUTPUT"
 
   lint:
     name: lint

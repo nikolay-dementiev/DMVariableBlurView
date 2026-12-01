@@ -38,7 +38,7 @@ fault of the script cannot turn the check into another one.
 | `Scripts/export-coverage.sh <result bundle> <target> <output>` | not a check: it exports the line coverage of the library from a result bundle to LCOV, for CI to upload to Codecov; the tests of the exporter are DMDevKit's |
 | `Scripts/count-tests.sh [--label <text>] <result bundle> <glob>...` | that every test method of the files the globs name ran and passed in the result bundle: a run that lost a test class or skipped a test passes the build and the coverage floor too |
 | `Scripts/check-example-project.sh` | that the Xcode project of the example matches its XcodeGen spec |
-| `Scripts/ci-changes.sh --self-test` | not a check of the code: the rules by which CI decides which jobs a pull request or a push to `main` needs. A pull request that changes documents only (Markdown files, `Documentation/` and the `LICENSE`, outside `Sources/`, `Tests/`, `Examples/`, `Fixtures/`, `Tools/`, `Scripts/` and `.github/`), or `.coderabbit.yaml` and documents, skips the jobs `test`, `example` and `thread-sanitizer`. A push to `main` is decided the same way, from the paths the push changes. Any other path, one that no rule lists included, and any other event (a push to another branch or of a tag, a schedule, a manual run and the release) runs them all, and so does a change that cannot be listed. A pull request that changes `.coderabbit.yaml` alone, a file that no job reads, skips `lint`, `docs`, `api` and `consumer` too. `--self-test` runs the rules on fixture lists of paths and checks that every job of `ci.yml` is in one of the two groups and asks for the answer of its group, and CI runs it on every run. To see what your branch would skip, run `Scripts/ci-changes.sh pull_request "$(git rev-parse origin/main)" refs/pull/0/merge` on it: the base is a full commit name, as CI passes it, and the script lists the paths as CI does, both names of a renamed file included. `Scripts/ci-changes.sh --classify pull_request refs/pull/0/merge` decides for a list of paths on standard input |
+| `swift run --package-path Tools devkit ci-changes --check-workflow` | not a check of the code: that every job of `ci.yml` but `changes` is in one of the two groups that `devkit.conf` names and asks for the answer of its group. CI runs it on every run, before it decides which jobs a pull request or a push to `main` needs. A pull request that changes documents only (Markdown files, the `LICENSE`, `Documentation/`, `DocumentationAndBluePrints/` and `.agents/`, outside `Sources/`, `Tests/`, `Examples/`, `Fixtures/`, `Tools/`, `Scripts/` and `.github/`, in any case of the letters), or `.coderabbit.yaml` and documents, skips the jobs `test`, `example` and `thread-sanitizer`. A push to `main` is decided the same way, from the paths the push changes. Any other path, one that no rule lists included, and any other event (a push to another branch or of a tag, a schedule, a manual run and the release) runs them all, and so does a change that cannot be listed. A pull request that changes `.coderabbit.yaml` alone, a file that no job reads, skips `lint`, `docs`, `api` and `consumer` too. To see what your branch would skip, run `swift run --package-path Tools devkit ci-changes pull_request "$(git rev-parse origin/main)" refs/pull/0/merge` on it: the base is a full commit name, as CI passes it, and the command lists the paths as CI does, both names of a renamed file included. `devkit ci-changes --classify pull_request refs/pull/0/merge` decides for a list of paths on standard input. The command is DMDevKit's, and its decisions are tried by the CI of DMDevKit |
 
 The checks run code that the branch contains: `Package.swift`, every `Package@swift-*.swift` and the
 manifest blocks of the README are evaluated by Swift Package Manager, and `project.yml` by XcodeGen.
@@ -57,7 +57,7 @@ finds with git, so run them in a clone, and runs
 `swift run --quiet --package-path Tools devkit <command>` with the arguments it was given, so the
 paths that CI and this file name stay as they were. A relative path in an argument is relative to
 the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`,
-`check-example-project.sh`, `coverage-gate.sh` and `ci-changes.sh`.
+`check-example-project.sh` and `coverage-gate.sh`.
 
 - `Tools/Package.swift` is a package of its own. It pins a release of DMDevKit, and
   `Tools/Package.resolved` pins its commit; Dependabot proposes the newer releases. SwiftPM reads
@@ -66,12 +66,13 @@ the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`,
 - `devkit.conf` holds the settings of this repository that the commands read: the module and the
   library folder, the compiler flags of the interface check, the lint rules and the folder of their
   fixtures, the fact that there is no pod (`COCOAPODS`), the modules that the interface check
-  compiles first (`DEPENDENCIES`, which `PREPARE` fetches), and the list of the wrappers
-  (`WRAPPERS`). A few values are also written elsewhere, and no check compares them with
-  `devkit.conf`, so change both: `MODULE` in `Scripts/check-manifest.sh`, which does not run
-  devkit; `SWIFT_FLAGS` in `Package.swift`; `SOURCE_DIR` in `.swiftlint.yml`. A change to a
-  command is a change to DMDevKit. The messages of a command name it as `devkit <command>`, and
-  the script of the same name runs it.
+  compiles first (`DEPENDENCIES`, which `PREPARE` fetches), the list of the wrappers
+  (`WRAPPERS`), and the two groups of CI jobs (`CI_LIGHT_JOBS` and `CI_HEAVY_JOBS`). A few
+  values are also written elsewhere, and no check compares them with `devkit.conf`, so change
+  both: `MODULE` in `Scripts/check-manifest.sh`, which does not run devkit; `SWIFT_FLAGS` in
+  `Package.swift`; `SOURCE_DIR` in `.swiftlint.yml`. A change to a command is a change to
+  DMDevKit. The messages of a command name it as `devkit <command>`, and the script of the same
+  name runs it. `ci-changes` has no script here.
 - The first run builds `devkit`, takes several seconds and prints the lines that SwiftPM writes
   while it fetches DMDevKit; each next run adds about a second to the script. If `swift run`
   itself fails, a fetch or a build, the script ends with its status, which can be 1, the status
