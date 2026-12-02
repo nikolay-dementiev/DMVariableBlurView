@@ -33,12 +33,13 @@ fault of the script cannot turn the check into another one.
 | `Scripts/check-lint-contract.sh` | that each rule in the `RULES` of `devkit.conf` fires on the lines of `Fixtures/Lint` that expect it and on no other line. It lints the fixtures in a scratch copy with the `.swiftlint.yml` of the repository, unchanged, each where its folder says: one in the root as a file of the library, one in `Domain`, `UI` or `Adapters`, or in a subfolder of one, in that folder, one under `Outside` outside the library, where it expects nothing |
 | `Scripts/check-lint-tool.sh` | that the helper which fetches SwiftLint (the `swiftlint-tool.sh` of DMDevKit) does so safely when two runs overlap: the tool stays whole while another run unpacks, two first-time runs both succeed, a wrong checksum never reaches the unpack, and a failed fetch leaves nothing behind. It needs no network and no SwiftLint |
 | `Scripts/check-wrappers.sh` | that the nine scripts which `WRAPPERS` in `devkit.conf` lists forward to `devkit` faithfully (`lint`, `check-lint-contract`, `check-lint-tool`, `prepare-simulator`, `check-api`, `check-release`, `export-coverage`, `count-tests` and this one): `devkit check-wrappers` copies each into a scratch repository whose path holds a space and, with a shim in place of `swift`, checks the command and the arguments that reach `devkit`, the directory, the exit status and both standard streams, that the script ends in an `exec`, that `DEVELOPER_DIR` and standard input reach `swift` as the caller had them, that the first line is `#!/bin/bash`, and that each script works from any directory. Without `WRAPPERS` it ends with status 2 |
+| `swift run --package-path Tools devkit check-cli-docs` | that the command line section of `README.md` has one copy-paste example for each command of the scripts that `WRAPPERS` in `devkit.conf` lists, none for another command, no example of a command that does not exist, and the link to the command reference of DMDevKit |
 | `Scripts/coverage-gate.sh <result bundle>` | the line coverage of the library against its floor |
 | `Scripts/check-release.sh <version>` | that the newest heading of `CHANGELOG.md` is that version, with a release date that is a day of the calendar and notes under it; it also takes the previous release from the tags (the highest release tag below the version that the commit reaches) and refuses a changelog whose heading below the newest does not name it, is not lower than the version or skips a reachable tag; it compares the release with it and refuses a version that keeps its major version after a removed or changed line of the interface, a breaking-changes heading in the notes (a heading of any level, or a bold line, whose first word is "breaking") or a break reported by the digester where there is one; it refuses a release whose previous release is not an ancestor of the commit, and stops with exit 2 in a shallow clone. Under GitHub Actions the reminder for added lines is also a warning annotation. `--self-test` runs these decisions on scratch repositories |
 | `Scripts/export-coverage.sh <result bundle> <target> <output>` | not a check: it exports the line coverage of the library from a result bundle to LCOV, for CI to upload to Codecov; the tests of the exporter are DMDevKit's |
 | `Scripts/count-tests.sh [--label <text>] <result bundle> <glob>...` | that every test method of the files the globs name ran and passed in the result bundle: a run that lost a test class or skipped a test passes the build and the coverage floor too |
 | `Scripts/check-example-project.sh` | that the Xcode project of the example matches its XcodeGen spec |
-| `Scripts/ci-changes.sh --self-test` | not a check of the code: the rules by which CI decides which jobs a pull request or a push to `main` needs. A pull request that changes documents only (Markdown files, `Documentation/` and the `LICENSE`, outside `Sources/`, `Tests/`, `Examples/`, `Fixtures/`, `Tools/`, `Scripts/` and `.github/`), or `.coderabbit.yaml` and documents, skips the jobs `test`, `example` and `thread-sanitizer`. A push to `main` is decided the same way, from the paths the push changes. Any other path, one that no rule lists included, and any other event (a push to another branch or of a tag, a schedule, a manual run and the release) runs them all, and so does a change that cannot be listed. A pull request that changes `.coderabbit.yaml` alone, a file that no job reads, skips `lint`, `docs`, `api` and `consumer` too. `--self-test` runs the rules on fixture lists of paths and checks that every job of `ci.yml` is in one of the two groups and asks for the answer of its group, and CI runs it on every run. To see what your branch would skip, run `Scripts/ci-changes.sh pull_request "$(git rev-parse origin/main)" refs/pull/0/merge` on it: the base is a full commit name, as CI passes it, and the script lists the paths as CI does, both names of a renamed file included. `Scripts/ci-changes.sh --classify pull_request refs/pull/0/merge` decides for a list of paths on standard input |
+| `swift run --package-path Tools devkit ci-changes --check-workflow` | not a check of the code: that every job of `ci.yml` but `changes` is in one of the two groups that `devkit.conf` names and asks for the answer of its group. CI runs it on every run, before it decides which jobs a pull request or a push to `main` needs. A pull request that changes documents only (Markdown files, the `LICENSE`, `Documentation/`, `DocumentationAndBluePrints/` and `.agents/`, outside `Sources/`, `Tests/`, `Examples/`, `Fixtures/`, `Tools/`, `Scripts/` and `.github/`, in any case of the letters), or `.coderabbit.yaml` and documents, skips the jobs `test`, `example` and `thread-sanitizer`. A push to `main` is decided the same way, from the paths the push changes. Any other path, one that no rule lists included, and any other event (a push to another branch or of a tag, a schedule, a manual run and the release) runs them all, and so does a change that cannot be listed. A pull request that changes `.coderabbit.yaml` alone, a file that no job reads, skips `lint`, `docs`, `api` and `consumer` too. To see what your branch would skip, run `swift run --package-path Tools devkit ci-changes pull_request "$(git rev-parse origin/main)" refs/pull/0/merge` on it: the base is a full commit name, as CI passes it, and the command lists the paths as CI does, both names of a renamed file included. `devkit ci-changes --classify pull_request refs/pull/0/merge` decides for a list of paths on standard input. The command is DMDevKit's, and its decisions are tried by the CI of DMDevKit |
 
 The checks run code that the branch contains: `Package.swift`, every `Package@swift-*.swift` and the
 manifest blocks of the README are evaluated by Swift Package Manager, and `project.yml` by XcodeGen.
@@ -57,7 +58,7 @@ finds with git, so run them in a clone, and runs
 `swift run --quiet --package-path Tools devkit <command>` with the arguments it was given, so the
 paths that CI and this file name stay as they were. A relative path in an argument is relative to
 the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`,
-`check-example-project.sh`, `coverage-gate.sh` and `ci-changes.sh`.
+`check-example-project.sh` and `coverage-gate.sh`.
 
 - `Tools/Package.swift` is a package of its own. It pins a release of DMDevKit, and
   `Tools/Package.resolved` pins its commit; Dependabot proposes the newer releases. SwiftPM reads
@@ -66,12 +67,13 @@ the root. The other scripts of `Scripts/` have not moved: `check-manifest.sh`,
 - `devkit.conf` holds the settings of this repository that the commands read: the module and the
   library folder, the compiler flags of the interface check, the lint rules and the folder of their
   fixtures, the fact that there is no pod (`COCOAPODS`), the modules that the interface check
-  compiles first (`DEPENDENCIES`, which `PREPARE` fetches), and the list of the wrappers
-  (`WRAPPERS`). A few values are also written elsewhere, and no check compares them with
-  `devkit.conf`, so change both: `MODULE` in `Scripts/check-manifest.sh`, which does not run
-  devkit; `SWIFT_FLAGS` in `Package.swift`; `SOURCE_DIR` in `.swiftlint.yml`. A change to a
-  command is a change to DMDevKit. The messages of a command name it as `devkit <command>`, and
-  the script of the same name runs it.
+  compiles first (`DEPENDENCIES`, which `PREPARE` fetches), the list of the wrappers
+  (`WRAPPERS`), and the two groups of CI jobs (`CI_LIGHT_JOBS` and `CI_HEAVY_JOBS`). A few
+  values are also written elsewhere, and no check compares them with `devkit.conf`, so change
+  both: `MODULE` in `Scripts/check-manifest.sh`, which does not run devkit; `SWIFT_FLAGS` in
+  `Package.swift`; `SOURCE_DIR` in `.swiftlint.yml`. A change to a command is a change to
+  DMDevKit. The messages of a command name it as `devkit <command>`, and the script of the same
+  name runs it. `ci-changes` and `check-cli-docs` have no script here.
 - The first run builds `devkit`, takes several seconds and prints the lines that SwiftPM writes
   while it fetches DMDevKit; each next run adds about a second to the script. If `swift run`
   itself fails, a fetch or a build, the script ends with its status, which can be 1, the status
@@ -161,7 +163,9 @@ merge first, then tag. Before the tag is pushed:
 1. The newest heading of `CHANGELOG.md` is `## [<version>] -` with the release date and the notes
    under it. `Scripts/check-release.sh <version>` checks it. The installation manifest in the
    README asks for `from: "<version>"` in the same change as the heading:
-   `Scripts/check-manifest.sh` compares it with the newest dated heading.
+   `Scripts/check-manifest.sh` compares it with the newest dated heading. The `check-release`
+   example in the command line section of the README moves to the new version in the same change:
+   the example fails for an older version.
 2. Every breaking change, as ENGINEERING.md defines it, needs a new major version, with no
    exception for a small one. The one change that a minor version may carry is the raise of the
    iOS floor to 18 (ENGINEERING.md, "Toolchain and platforms"). A removed or changed line of the

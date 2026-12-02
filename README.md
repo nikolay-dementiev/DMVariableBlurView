@@ -28,6 +28,7 @@ A blur whose radius changes from row to row, for SwiftUI and UIKit.
 - [Usage](#usage)
 - [Behaviour your app must know](#behaviour-your-app-must-know)
 - [Example app and tests](#example-app-and-tests)
+- [Command line](#command-line)
 - [Versions and migration](#versions-and-migration)
 - [The family](#the-family)
 - [Contributing, security, licence](#contributing-security-licence)
@@ -400,6 +401,106 @@ How the package is tested:
   reaches a button under a blur that lets touches through.
 - CI also lints, checks the public interface against a committed baseline, builds a consumer
   package and the documentation, and fails below a coverage floor.
+
+## Command line
+
+For contributors, in a clone of this repository.
+
+<!-- cli:begin -->
+One example for each command that this repository runs through DMDevKit, at the release that
+`Tools/Package.resolved` pins. Each has a script of the same name in `Scripts/`. Options and exit
+statuses are in
+[the command reference on DMDevKit's main branch](https://github.com/nikolay-dementiev/DMDevKit/blob/main/Documentation/CLI.md).
+
+The two commands that read a result bundle, `export-coverage` and `count-tests`, need the bundle of a
+package test run. This writes it:
+
+```sh
+xcodebuild test -scheme DMVariableBlurView -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' -enableCodeCoverage YES -resultBundlePath .build/results/ci/package.xcresult
+```
+
+<details>
+<summary><code>devkit lint</code>: lints the repository with the pinned SwiftLint</summary>
+
+```sh
+swift run --package-path Tools devkit lint
+```
+
+</details>
+
+<details>
+<summary><code>devkit check-lint-contract</code>: proves that the lint rules of the repository fire</summary>
+
+```sh
+swift run --package-path Tools devkit check-lint-contract
+```
+
+</details>
+
+<details>
+<summary><code>devkit check-lint-tool</code>: proves that the helper which fetches SwiftLint stays whole</summary>
+
+```sh
+swift run --package-path Tools devkit check-lint-tool
+```
+
+</details>
+
+<details>
+<summary><code>devkit prepare-simulator</code>: boots a simulator and prints its UDID</summary>
+
+```sh
+swift run --package-path Tools devkit prepare-simulator "iPhone 17" 26.5
+```
+
+</details>
+
+<details>
+<summary><code>devkit check-api</code>: compares the public interface with the baseline</summary>
+
+```sh
+swift run --package-path Tools devkit check-api
+```
+
+</details>
+
+<details>
+<summary><code>devkit check-release</code>: checks the changelog and the interface for a version</summary>
+
+```sh
+swift run --package-path Tools devkit check-release 2.2.0
+```
+
+</details>
+
+<details>
+<summary><code>devkit export-coverage</code>: exports the coverage of a test run's result bundle to LCOV</summary>
+
+```sh
+swift run --package-path Tools devkit export-coverage .build/results/ci/package.xcresult DMVariableBlurView .build/results/ci/coverage.lcov
+```
+
+</details>
+
+<details>
+<summary><code>devkit count-tests</code>: proves that every test method ran and passed in a result bundle</summary>
+
+```sh
+swift run --package-path Tools devkit count-tests --label package .build/results/ci/package.xcresult 'Tests/*.swift'
+```
+
+</details>
+
+<details>
+<summary><code>devkit check-wrappers</code>: proves that the scripts forward to devkit</summary>
+
+```sh
+swift run --package-path Tools devkit check-wrappers
+```
+
+</details>
+
+<!-- cli:end -->
 
 ## Versions and migration
 
