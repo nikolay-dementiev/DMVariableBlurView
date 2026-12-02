@@ -424,7 +424,8 @@ xcodebuild test -scheme DMVariableBlurView -destination 'platform=iOS Simulator,
 `check-warnings` reads the log of a build. This writes the log of the example build, as the CI job does,
 but for `-onlyUsePackageVersionsFromResolvedFile`: an Xcode that resolves other versions than the
 committed ones refuses that flag, and without it the build may rewrite the example's `Package.resolved`,
-which `git checkout` restores.
+which `git checkout` restores. Run it on a build from scratch: a build that finds the sources up to date
+does not compile them, and `check-warnings` then lists them as not compiled.
 
 ```sh
 mkdir -p .build/results/ci && xcodebuild build-for-testing -project Examples/DMVariableBlurViewExample/DMVariableBlurViewExample.xcodeproj -scheme DMVariableBlurViewExample -destination 'generic/platform=iOS Simulator' ARCHS=arm64 | tee .build/results/ci/example.log
