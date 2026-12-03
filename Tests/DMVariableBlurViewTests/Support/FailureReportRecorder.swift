@@ -6,17 +6,27 @@ import XCTest
 /// wait ends when that turn has come, not after a guessed time.
 @MainActor
 final class FailureReportRecorder {
+    /// Where a failed wait goes: the message and the file and line of the call that waited.
+    typealias FailureSink = @MainActor (_ message: String, _ file: StaticString, _ line: UInt) -> Void
+
     private(set) var reports: [DMVariableBlurError] = []
+    private let fail: FailureSink
+
+    /// `fail` receives every failure of a wait. It fails the running test unless a test of the
+    /// recorder itself wants to read the failures.
+    init(fail: @escaping FailureSink = { message, file, line in XCTFail(message, file: file, line: line) }) {
+        self.fail = fail
+    }
 
     func record(_ error: DMVariableBlurError) {
         reports.append(error)
     }
 
-    /// Waits until the recorder holds `count` reports, in total, and fails the test when it
-    /// holds more once the wait is over. The verdict is the number of reports counted on the
-    /// main actor after the main queue has been served, never a clock that kept running while
-    /// the queue was held: a report that was queued before a long hold counts. `timeout` only
-    /// ends the wait of a report that does not come.
+    /// Waits until the recorder holds `count` reports, in total, and fails when it holds more
+    /// once the wait is over. The verdict is the number of reports counted on the main actor
+    /// after the main queue has been served, never a clock that kept running while the queue
+    /// was held: a report that was queued before a long hold counts. `timeout` only ends the
+    /// wait of a report that does not come.
     func waitForReports(
         count: Int,
         timeout: TimeInterval = 5,
@@ -29,19 +39,11 @@ final class FailureReportRecorder {
             guard await pause(for: .milliseconds(5), file: file, line: line) else { return }
         }
 
-        XCTAssertTrue(
-            reports.count >= count,
-            "\(reports.count) of \(count) reports arrived in \(timeout) s",
-            file: file,
-            line: line
-        )
-        XCTAssertLessThanOrEqual(
-            reports.count,
-            count,
-            "more reports than the \(count) expected: \(reports)",
-            file: file,
-            line: line
-        )
+        if reports.count < count {
+            fail("\(reports.count) of \(count) reports arrived in \(timeout) s", file, line)
+        } else if reports.count > count {
+            fail("more reports than the \(count) expected: \(reports)", file, line)
+        }
     }
 
     /// Fails when a new report is held once `interval` has passed on the main actor: reports
@@ -56,23 +58,19 @@ final class FailureReportRecorder {
         let heldAtStart = reports.count
         guard await pause(for: .seconds(interval), file: file, line: line) else { return }
 
-        XCTAssertEqual(
-            reports.count,
-            heldAtStart,
-            "a report arrived within \(interval) s: \(reports.dropFirst(heldAtStart))",
-            file: file,
-            line: line
-        )
+        if reports.count != heldAtStart {
+            fail("a report arrived within \(interval) s: \(Array(reports.dropFirst(heldAtStart)))", file, line)
+        }
     }
 
-    /// Returns `false`, after failing the test, when the wait is cancelled: a cancelled
-    /// wait must not turn into a loop that never suspends.
+    /// Returns `false`, after failing, when the wait is cancelled: a cancelled wait must not
+    /// turn into a loop that never suspends.
     private func pause(for duration: Duration, file: StaticString, line: UInt) async -> Bool {
         do {
             try await Task.sleep(for: duration)
             return true
         } catch {
-            XCTFail("the wait was cancelled with \(reports.count) reports held", file: file, line: line)
+            fail("the wait was cancelled with \(reports.count) reports held", file, line)
             return false
         }
     }
