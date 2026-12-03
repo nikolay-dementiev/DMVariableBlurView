@@ -531,14 +531,11 @@ jobs:
           PY
       # Xcode compiles a package dependency with its warnings suppressed, so the build
       # cannot turn warnings into errors as a whole. The library's own warnings fail the
-      # test job; this step covers the sources of the example.
+      # test job; this step reads the log of the two steps above for the rest. A warning in
+      # any file of the repository fails it, and so does a log that compiled nothing or that
+      # does not show a source of the example.
       - name: Fail on a warning in the example
-        run: |
-          warnings="$(grep -E "/Examples/[^:]*:[0-9]+:[0-9]+: warning:" .build/results/ci/example.log | sort -u || true)"
-          if [ -n "$warnings" ]; then
-            echo "$warnings"
-            exit 1
-          fi
+        run: Scripts/check-warnings.sh .build/results/ci/example.log --expect-compiled 'Examples/DMVariableBlurViewExample/*.swift'
       - name: Upload the result bundle
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

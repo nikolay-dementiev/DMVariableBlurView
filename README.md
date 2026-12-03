@@ -411,12 +411,24 @@ One example for each command that this repository runs through DMDevKit, at the 
 `Tools/Package.resolved` pins. Each has a script of the same name in `Scripts/`. Options and exit
 statuses are in
 [the command reference on DMDevKit's main branch](https://github.com/nikolay-dementiev/DMDevKit/blob/main/Documentation/CLI.md).
+`devkit <command> --help` prints the usage of a command, and `devkit --json <command> ...` prints its
+result as one JSON document; the reference describes both.
 
 The two commands that read a result bundle, `export-coverage` and `count-tests`, need the bundle of a
 package test run. This writes it:
 
 ```sh
 xcodebuild test -scheme DMVariableBlurView -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' -enableCodeCoverage YES -resultBundlePath .build/results/ci/package.xcresult
+```
+
+`check-warnings` reads the log of a build. This writes the log of the example build, as the CI job does,
+but for `-onlyUsePackageVersionsFromResolvedFile`: an Xcode that resolves other versions than the
+committed ones refuses that flag, and without it the build may rewrite the example's `Package.resolved`,
+which `git checkout` restores. Run it on a build from scratch: a build that finds the sources up to date
+does not compile them, and `check-warnings` then lists them as not compiled.
+
+```sh
+mkdir -p .build/results/ci && xcodebuild build-for-testing -project Examples/DMVariableBlurViewExample/DMVariableBlurViewExample.xcodeproj -scheme DMVariableBlurViewExample -destination 'generic/platform=iOS Simulator' ARCHS=arm64 | tee .build/results/ci/example.log
 ```
 
 <details>
@@ -496,6 +508,15 @@ swift run --package-path Tools devkit count-tests --label package .build/results
 
 ```sh
 swift run --package-path Tools devkit check-wrappers
+```
+
+</details>
+
+<details>
+<summary><code>devkit check-warnings</code>: checks a build log for warnings in the files of the repository and that it compiled what it should</summary>
+
+```sh
+swift run --package-path Tools devkit check-warnings .build/results/ci/example.log --expect-compiled 'Examples/DMVariableBlurViewExample/*.swift'
 ```
 
 </details>
