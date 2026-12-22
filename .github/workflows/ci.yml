@@ -428,7 +428,7 @@ jobs:
             xcode: /Applications/Xcode_26.6.app
             device: iPhone 17
             os: "26.5"
-            passed: 34
+            passed: 55
             skipped: 0
     env:
       DEVELOPER_DIR: ${{ matrix.xcode }}/Contents/Developer

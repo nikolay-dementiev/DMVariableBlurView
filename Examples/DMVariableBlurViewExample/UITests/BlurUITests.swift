@@ -50,12 +50,41 @@ final class BlurUITests: XCTestCase {
         XCTAssertEqual(count.label, "Taps: 0", "the counter is on screen and still at zero")
     }
 
+    /// The configured scene: the arguments reach the blur. The top of the screen is blurred, and
+    /// the bottom 30 % stays clear because of `-startOffset`, which is the reference.
+    @MainActor
+    func test_configuredScene_topDirectionWithOffset_blursTheTopAndKeepsTheBottomClear() throws {
+        let app = makeSUT(scene: "configured", arguments: ["-maxBlurRadius", "12", "-direction", "top", "-startOffset", "0.3"])
+        XCTAssertTrue(
+            app.staticTexts["configured-scene-failure"].waitForNonExistence(timeout: 2),
+            "the library accepts the values"
+        )
+
+        let bands = try stableBands(blurredShare: 0.9, referenceShare: 0.93...0.99)
+
+        XCTAssertLessThanOrEqual(bands[0...9].max() ?? 1, 0.10, "the top half of the screen is blurred: \(bands)")
+        XCTAssertGreaterThanOrEqual(bands[19], 0.80, "the bottom 30 % stays clear: \(bands)")
+    }
+
+    /// A value the library rejects leaves the plain blur of the system, which a picture would take
+    /// for a right one, so the scene shows the reason as text over it.
+    @MainActor
+    func test_configuredScene_negativeRadius_showsTheReasonOfTheLibrary() {
+        let app = makeSUT(scene: "configured", arguments: ["-maxBlurRadius", "-1"])
+
+        let failure = app.staticTexts["configured-scene-failure"]
+
+        XCTAssertTrue(failure.waitForExistence(timeout: 10), "the failure is on screen")
+        XCTAssertTrue(failure.label.contains("maxBlurRadius"), "it names the parameter: \(failure.label)")
+        XCTAssertTrue(failure.label.contains("-1"), "it names the value: \(failure.label)")
+    }
+
     // MARK: - Helpers
 
     @MainActor
-    private func makeSUT(scene: String) -> XCUIApplication {
+    private func makeSUT(scene: String, arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uiTestScene", scene]
+        app.launchArguments = ["-uiTestScene", scene] + arguments
         app.launch()
         return app
     }
@@ -77,21 +106,26 @@ final class BlurUITests: XCTestCase {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
-    /// The contrast of twenty bands of the blurred area, relative to the bare stripes from
-    /// 74 % to 84 % of the height, from the first two screenshots in a row that agree.
+    /// The contrast of twenty bands from the top to `blurredShare` of the height, relative to the
+    /// bare stripes of `referenceShare` of the height (74 % to 84 % by default), from the first two
+    /// screenshots in a row that agree.
     ///
     /// A screen that never settles fails the test: a blur that keeps changing is a defect
     /// the test must report, not a reason to skip it.
     @MainActor
-    private func stableBands() throws -> [Double] {
+    private func stableBands(blurredShare: Double = 0.7, referenceShare: ClosedRange<Double> = 0.74...0.84) throws -> [Double] {
         var previous: [Double]?
         var summary = "no screenshot"
         for _ in 0..<20 {
             let image = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage, "the screenshot has pixels")
             let rows = try BandAnalysis.rowContrast(of: image)
             let height = Double(rows.count)
-            let reference = BandAnalysis.mean(of: rows, from: Int(height * 0.74), to: Int(height * 0.84))
-            let bands = BandAnalysis.bands(of: rows, from: 0, to: Int(height * 0.7), count: 20, reference: reference)
+            let reference = BandAnalysis.mean(
+                of: rows,
+                from: Int(height * referenceShare.lowerBound),
+                to: Int(height * referenceShare.upperBound)
+            )
+            let bands = BandAnalysis.bands(of: rows, from: 0, to: Int(height * blurredShare), count: 20, reference: reference)
             summary = "bands top to bottom: "
                 + bands.map { String(format: "%.2f", $0) }.joined(separator: " ")
                 + " | reference \(reference)"

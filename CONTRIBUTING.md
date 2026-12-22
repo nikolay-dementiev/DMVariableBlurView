@@ -97,6 +97,14 @@ snapshot tests and UI tests run with:
 xcodebuild test -project Examples/DMVariableBlurViewExample/DMVariableBlurViewExample.xcodeproj -scheme DMVariableBlurViewExample -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5'
 ```
 
+The example shows a scene that launch arguments choose, for the UI tests and for a picture of a state:
+`-uiTestScene appearance|passThrough|blocking|configured`. A name that no scene has shows a text that
+names it and the known scenes; no `-uiTestScene` shows the gallery. The scene `configured` draws the blur
+over stripes with `-maxBlurRadius <number>`, `-direction top|bottom|center|full`, `-centerBand <number>`
+(with `center` only) and `-startOffset <number>`. An absent argument leaves the default of the library, a
+value goes to the library as it is, and a value the library rejects leaves the plain blur of the system, over which the scene shows the reason as text. An
+argument that cannot be read is shown with its value and draws no blur.
+
 The snapshot references live in `Examples/DMVariableBlurViewExample/Snapshots`, one set for each
 device and iOS version, named `<name>_<device>_ios<major>_<minor>.1.png`, for example
 `blurredFully_iPhone17_ios26_5.1.png`. The device is the name the simulator gives the test process
