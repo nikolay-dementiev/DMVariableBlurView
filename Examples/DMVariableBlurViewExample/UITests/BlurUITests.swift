@@ -66,8 +66,8 @@ final class BlurUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(bands[19], 0.80, "the bottom 30 % stays clear: \(bands)")
     }
 
-    /// A value the library rejects is shown as text with the reason, so a picture without a blur
-    /// says why.
+    /// A value the library rejects leaves the plain blur of the system, which a picture would take
+    /// for a right one, so the scene shows the reason as text over it.
     @MainActor
     func test_configuredScene_negativeRadius_showsTheReasonOfTheLibrary() {
         let app = makeSUT(scene: "configured", arguments: ["-maxBlurRadius", "-1"])

@@ -102,7 +102,7 @@ The example shows a scene that launch arguments choose, for the UI tests and for
 names it and the known scenes; no `-uiTestScene` shows the gallery. The scene `configured` draws the blur
 over stripes with `-maxBlurRadius <number>`, `-direction top|bottom|center|full`, `-centerBand <number>`
 (with `center` only) and `-startOffset <number>`. An absent argument leaves the default of the library, a
-value goes to the library as it is, and a value the library rejects is shown as text with its reason. An
+value goes to the library as it is, and a value the library rejects leaves the plain blur of the system, over which the scene shows the reason as text. An
 argument that cannot be read is shown with its value and draws no blur.
 
 The snapshot references live in `Examples/DMVariableBlurViewExample/Snapshots`, one set for each

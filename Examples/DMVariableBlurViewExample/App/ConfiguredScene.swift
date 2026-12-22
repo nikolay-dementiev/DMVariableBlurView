@@ -4,9 +4,10 @@ import SwiftUI
 /// A blur over stripes that the launch arguments configure, shown with
 /// `-uiTestScene configured`. `launch-example` of DMDevKit saves a picture of it.
 ///
-/// A value of the library that the library rejects is shown as text, with the reason, so a
-/// picture without a blur says why. An argument that cannot be read is shown the same way and
-/// draws no blur: the scene never falls back to a default in silence.
+/// A value that the library rejects leaves the plain blur of the system, which a picture would
+/// take for a right one, so the scene shows the reason as text over it. An argument that cannot
+/// be read is shown the same way and draws no blur: the scene never falls back to a default in
+/// silence.
 struct ConfiguredScene: View {
     let reading: ConfiguredBlurReading
 
