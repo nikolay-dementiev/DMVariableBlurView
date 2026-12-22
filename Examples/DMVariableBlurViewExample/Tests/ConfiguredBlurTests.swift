@@ -115,7 +115,8 @@ final class ConfiguredBlurTests: XCTestCase {
 
     func test_message_everyProblem_namesTheArgumentAndTheValue() {
         XCTAssertTrue(
-            ConfiguredBlurProblem.notANumber(argument: "-startOffset", value: "a lot").message.contains("-startOffset is \"a lot\""),
+            ConfiguredBlurProblem.notANumber(argument: "-startOffset", value: "a lot").message
+                .contains("-startOffset is \"a lot\""),
             "a value that is no number"
         )
         XCTAssertTrue(

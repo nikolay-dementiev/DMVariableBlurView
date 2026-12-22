@@ -55,7 +55,10 @@ final class BlurUITests: XCTestCase {
     @MainActor
     func test_configuredScene_topDirectionWithOffset_blursTheTopAndKeepsTheBottomClear() throws {
         let app = makeSUT(scene: "configured", arguments: ["-maxBlurRadius", "12", "-direction", "top", "-startOffset", "0.3"])
-        XCTAssertTrue(app.staticTexts["configured-scene-failure"].waitForNonExistence(timeout: 2), "the library accepts the values")
+        XCTAssertTrue(
+            app.staticTexts["configured-scene-failure"].waitForNonExistence(timeout: 2),
+            "the library accepts the values"
+        )
 
         let bands = try stableBands(blurredShare: 0.9, referenceShare: 0.93...0.99)
 
@@ -104,7 +107,8 @@ final class BlurUITests: XCTestCase {
     }
 
     /// The contrast of twenty bands from the top to `blurredShare` of the height, relative to the
-    /// bare stripes of `referenceShare` of the height (74 % to 84 % by default), from the first two screenshots in a row that agree.
+    /// bare stripes of `referenceShare` of the height (74 % to 84 % by default), from the first two
+    /// screenshots in a row that agree.
     ///
     /// A screen that never settles fails the test: a blur that keeps changing is a defect
     /// the test must report, not a reason to skip it.
