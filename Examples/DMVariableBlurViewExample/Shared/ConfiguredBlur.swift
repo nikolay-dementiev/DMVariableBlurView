@@ -1,4 +1,4 @@
-import CoreGraphics
+import CoreFoundation
 import DMVariableBlurView
 
 /// The blur that `-uiTestScene configured` asks for, read from the launch arguments.
