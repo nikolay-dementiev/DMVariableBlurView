@@ -1,24 +1,7 @@
 import DMVariableBlurView
 import SwiftUI
 
-/// Fixed scenes for the UI tests, chosen with the launch argument `-uiTestScene <name>`.
-enum UITestScene: String {
-    /// Stripes under a blur of the top 70 % of the screen, and a button that switches the
-    /// app to the dark appearance.
-    case appearance
-    /// A button under a full blur that lets touches through with `.allowsHitTesting(false)`.
-    case passThrough
-    /// The same button under a full blur that keeps its default and takes touches.
-    case blocking
-
-    /// The scene the launch arguments ask for, or `nil` for the gallery.
-    static func requested(by arguments: [String] = ProcessInfo.processInfo.arguments) -> UITestScene? {
-        guard let index = arguments.firstIndex(of: "-uiTestScene"), arguments.indices.contains(index + 1) else {
-            return nil
-        }
-        return UITestScene(rawValue: arguments[index + 1])
-    }
-
+extension UITestScene {
     @MainActor
     @ViewBuilder
     var view: some View {
