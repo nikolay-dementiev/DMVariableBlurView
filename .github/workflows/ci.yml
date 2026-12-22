@@ -520,25 +520,31 @@ jobs:
       - name: Fail on a warning in the example
         run: Scripts/check-warnings.sh .build/results/ci/example.log --expect-compiled 'Examples/DMVariableBlurViewExample/*.swift'
       # A picture of the example on the newest cell, once a week and on a manual run: it shows
-      # that the example still starts and what it looks like on the newest system. It reuses the
-      # simulator and the build of this job. The app is named by its file because the folder holds
-      # the UI test runner too. The timeout is long on purpose: on a loaded Mac the screen settled
-      # after 8 seconds, and every call that takes a screenshot can last seconds.
+      # that the example still starts and what it looks like on the newest system. A person should
+      # see black and white stripes that are sharp in the lower third and a grey blur above them. It
+      # reuses the simulator and the build of this job. The app is named by its file because the
+      # folder holds the UI test runner too. The timeout is long on purpose: on a loaded Mac the
+      # screen settled after 8 seconds, and every call that takes a screenshot can last seconds.
       - name: Take a picture of the example
+        id: picture
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
+          mkdir -p .build/results/ci/example-picture
           Scripts/launch-example.sh \
             --udid "$SIMULATOR" \
             --app .build/example/Build/Products/Debug-iphonesimulator/DMVariableBlurViewExample.app \
-            --screenshot .build/results/ci/example.png \
+            --screenshot .build/results/ci/example-picture/example.png \
             --timeout 120 \
-            -- -uiTestScene blocking
+            --terminate \
+            -- -uiTestScene configured -direction top -maxBlurRadius 12 -startOffset 0.3
+      # A screen that never stands still fails the step and leaves its last frame as
+      # example.png.unsettled.png in the same folder, which is then the only evidence.
       - name: Upload the picture of the example
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: ${{ !cancelled() && steps.picture.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: example-${{ matrix.runner }}-picture
-          path: .build/results/ci/example.png
+          path: .build/results/ci/example-picture
           if-no-files-found: error
       - name: Upload the result bundle
         if: failure()
