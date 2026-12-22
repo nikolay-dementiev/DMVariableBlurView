@@ -4,6 +4,6 @@ import PackageDescription
 let package = Package(
     name: "Tools",
     dependencies: [
-        .package(url: "https://github.com/nikolay-dementiev/DMDevKit", exact: "1.0.0")
+        .package(url: "https://github.com/nikolay-dementiev/DMDevKit", exact: "1.1.0")
     ]
 )
