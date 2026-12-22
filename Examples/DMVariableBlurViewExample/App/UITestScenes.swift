@@ -12,6 +12,8 @@ extension UITestScene {
             TapScene(blurLetsTouchesThrough: true)
         case .blocking:
             TapScene(blurLetsTouchesThrough: false)
+        case .configured:
+            ConfiguredScene(reading: ConfiguredBlur.read(from: ProcessInfo.processInfo.arguments))
         }
     }
 }

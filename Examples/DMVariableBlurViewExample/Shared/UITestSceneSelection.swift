@@ -7,6 +7,9 @@ enum UITestScene: String, CaseIterable {
     case passThrough
     /// The same button under a full blur that keeps its default and takes touches.
     case blocking
+    /// A blur over stripes that the launch arguments `-maxBlurRadius`, `-direction`,
+    /// `-centerBand` and `-startOffset` configure.
+    case configured
 }
 
 /// What the launch arguments ask the app to show.
