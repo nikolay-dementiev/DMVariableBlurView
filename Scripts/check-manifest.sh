@@ -507,7 +507,7 @@ probe_git() {
 LATEST_STATUS=0
 LATEST="$("$ROOT/Scripts/check-release.sh" --latest "$ROOT/CHANGELOG.md")" || LATEST_STATUS=$?
 if [ "$LATEST_STATUS" -gt 1 ]; then
-    echo "check-manifest: devkit check-release --latest could not read CHANGELOG.md (status $LATEST_STATUS)" >&2
+    echo "check-manifest: the newest release of CHANGELOG.md could not be read (status $LATEST_STATUS)" >&2
     exit "$LATEST_STATUS"
 fi
 # Writes the consumer's manifest, and prints the version the README asks for and the name of the copy.
