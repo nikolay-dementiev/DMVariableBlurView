@@ -94,7 +94,7 @@ extract_block() {  # <marker> <output file>
 # Runs the readers of step 1 (the manifest) and of step 2 (Package.resolved) on built-in texts, and exits.
 SELF_TEST_WORK=""
 self_test() {
-    local total=0 failures=0 dm plain got output fence app app_two repository changelog_text padded dash clean with_dependency with_plugin core_url core_from with_core released other_pin
+    local total=0 failures=0 dm plain got output fence app app_two repository newest clean with_dependency with_plugin core_url core_from with_core released other_pin
     if ! command -v python3 > /dev/null; then
         echo "check-manifest: self-test: python3 is not installed" >&2
         exit 2
@@ -122,13 +122,12 @@ self_test() {
         output="$(python3 "$SELF_TEST_WORK/inventory.py" "$SELF_TEST_WORK/Package.resolved" "$MODULE" 2>&1)" || got=$?
         judge "$1" "$2" "$3" "$got" "$output"
     }
-    readme_case() {  # <name> <expected status> <expected text> <text of README.md> [<URL of the repository> [<text of CHANGELOG.md>]]
+    readme_case() {  # <name> <expected status> <expected text> <text of README.md> [<URL of the repository> [<newest version>]]
         local got=0 output
         mkdir -p "$SELF_TEST_WORK/probe/consumer"
         printf '%s\n' "$4" > "$SELF_TEST_WORK/README.md"
-        printf '%s\n' "${6-$changelog_text}" > "$SELF_TEST_WORK/CHANGELOG.md"
         output="$(python3 "$SELF_TEST_WORK/readme.py" "$SELF_TEST_WORK/README.md" "$SELF_TEST_WORK/probe" \
-            "${5-$repository}" "$SELF_TEST_WORK/CHANGELOG.md" 2>&1)" || got=$?
+            "${5-$repository}" "${6-$newest}" 2>&1)" || got=$?
         judge "$1" "$2" "$3" "$got" "$output"
     }
     manifest_case() {  # <name> <expected status> <expected text> <text of the manifest>
@@ -281,16 +280,10 @@ let package = Package(
     ],
     targets: [.target(name: "App", dependencies: [.product(name: "Foo", package: "Foo")])]
 )'
-    # The repository and the changelog as the README is compared with them: the URL of the
-    # package, and the release headings, newest first, an unreleased section on top of them.
+    # The repository and the version of the newest release as the README is compared with them: the
+    # URL of the package, and the version that `devkit check-release --latest` reads from the changelog.
     repository='https://github.com/x/Foo.git'
-    changelog_text='# Changelog
-
-## [Unreleased]
-
-## [1.2.3] - 2026-10-03
-
-## [1.0.0] - 2025-10-11'
+    newest='1.2.3'
     readme_case "one manifest: the version and the copy" 0 "1.2.3 Foo" "$(swift_block "$app")"
     got=0
     grep -q -F "url: \"file://$SELF_TEST_WORK/probe/Foo\"" "$SELF_TEST_WORK/probe/consumer/Package.swift" || got=$?
@@ -308,67 +301,16 @@ let package = Package(
         "$(swift_block "${app//Foo.git/Foo}")"
     readme_case "a version older than the newest release" 1 \
         "README.md asks for version 1.2.3, the newest release heading of CHANGELOG.md is 1.3.0" \
-        "$(swift_block "$app")" "$repository" "## [1.3.0] - 2026-11-01
-
-$changelog_text"
+        "$(swift_block "$app")" "$repository" "1.3.0"
     readme_case "a version newer than the newest release" 1 \
         "README.md asks for version 1.2.3, the newest release heading of CHANGELOG.md is 1.0.0" \
-        "$(swift_block "$app")" "$repository" "## [1.0.0] - 2025-10-11"
-    readme_case "a section with a version and no date is passed over" 0 "1.2.3 Foo" "$(swift_block "$app")" \
-        "$repository" "## [1.3.0]
-
-$changelog_text"
-    readme_case "a changelog with no dated release" 1 \
-        "CHANGELOG.md has no release heading of the form '## [x.y.z] - YYYY-MM-DD'" \
-        "$(swift_block "$app")" "$repository" "## [Unreleased]
-
-## [1.2.3]"
+        "$(swift_block "$app")" "$repository" "1.0.0"
     readme_case "the URL and the version are both named: the version" 1 \
         "README.md asks for version 1.2.3, the newest release heading of CHANGELOG.md is 1.3.0" \
-        "$(swift_block "$app")" "${repository//x\/Foo/y/Foo}" "## [1.3.0] - 2026-11-01"
+        "$(swift_block "$app")" "${repository//x\/Foo/y/Foo}" "1.3.0"
     readme_case "the URL and the version are both named: the URL" 1 \
         "README.md installs from https://github.com/x/Foo.git, the repository of the package is https://github.com/y/Foo.git" \
-        "$(swift_block "$app")" "${repository//x\/Foo/y/Foo}" "## [1.3.0] - 2026-11-01"
-    # A heading with a date part that is not a release date is not passed over like an unreleased section:
-    # the newest release is the first one, and a heading skipped here would make an older version pass.
-    padded="## [1.3.0] - 2026-11-01 "
-    readme_case "a newest heading with a space after the date is named" 1 \
-        "the newest release heading of CHANGELOG.md is not of the form '## [x.y.z] - YYYY-MM-DD': '## [1.3.0] - 2026-11-01 '" \
-        "$(swift_block "$app")" "$repository" "## [Unreleased]
-
-$padded
-
-$changelog_text"
-    readme_case "a newest heading with a date that is not a day form is named" 1 \
-        "the newest release heading of CHANGELOG.md is not of the form '## [x.y.z] - YYYY-MM-DD': '## [1.3.0] - 2026-11-1'" \
-        "$(swift_block "$app")" "$repository" "## [1.3.0] - 2026-11-1
-
-$changelog_text"
-    readme_case "a newest heading with a name for a version is named" 1 \
-        "the newest release heading of CHANGELOG.md is not of the form '## [x.y.z] - YYYY-MM-DD': '## [Next] - 2026-11-01'" \
-        "$(swift_block "$app")" "$repository" "## [Next] - 2026-11-01
-
-$changelog_text"
-    readme_case "a newest heading with a note after the date is named" 1 \
-        "the newest release heading of CHANGELOG.md is not of the form '## [x.y.z] - YYYY-MM-DD': '## [1.3.0] - 2026-11-01 [YANKED]'" \
-        "$(swift_block "$app")" "$repository" "## [1.3.0] - 2026-11-01 [YANKED]
-
-$changelog_text"
-    dash="$(printf '\342\200\223')"
-    readme_case "a newest heading with an en dash is named" 1 \
-        "the newest release heading of CHANGELOG.md is not of the form '## [x.y.z] - YYYY-MM-DD': '## [1.3.0] $dash 2026-11-01'" \
-        "$(swift_block "$app")" "$repository" "## [1.3.0] $dash 2026-11-01
-
-$changelog_text"
-    readme_case "an indented newest heading is named" 1 \
-        "the newest release heading of CHANGELOG.md is not of the form '## [x.y.z] - YYYY-MM-DD': '   ## [1.3.0] - 2026-11-01'" \
-        "$(swift_block "$app")" "$repository" "   ## [1.3.0] - 2026-11-01
-
-$changelog_text"
-    got=0
-    output="$(python3 "$SELF_TEST_WORK/readme.py" "$SELF_TEST_WORK/README.md" "$SELF_TEST_WORK/probe" \
-        "$repository" "$SELF_TEST_WORK/no-such.md" 2>&1)" || got=$?
-    judge "a changelog that is not there" 1 "no-such.md cannot be read" "$got" "$output"
+        "$(swift_block "$app")" "${repository//x\/Foo/y/Foo}" "1.3.0"
     readme_case "no package manifest" 1 "has 0 package manifests" "$(swift_block 'let answer = 42')"
     readme_case "two package manifests" 1 "has 2 package manifests" "$(swift_block "$app")
 $(swift_block "$app")"
