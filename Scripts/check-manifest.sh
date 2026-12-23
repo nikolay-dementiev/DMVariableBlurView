@@ -32,9 +32,9 @@
 #    for what the build resolves. The copy is tagged with the version the README names, so the
 #    README is compared with what a consumer is told elsewhere: its URL must be
 #    REPOSITORY_URL below, character for character, and its version that of the newest release
-#    heading of CHANGELOG.md. A heading with nothing after its bracket, such as Unreleased, is
-#    not a release heading; any other must read '## [x.y.z] - YYYY-MM-DD', or it is named and
-#    not passed over for an older release.
+#    heading of CHANGELOG.md, which `devkit check-release --latest` reads: a heading with nothing
+#    after its bracket, such as Unreleased, is not a release heading, and any other must read
+#    '## [x.y.z] - YYYY-MM-DD', or it is named and not passed over for an older release.
 # 3. Fixtures/Consumer builds. It uses every call shape of the released API and every
 #    declaration added since, so if it stops building, a consumer's code stops building.
 # 4. The library ships no resource bundle.
@@ -52,8 +52,7 @@
 # manifest files with a problem in the first, in the second, in both, or in a dump that is not
 # JSON; a README with no package manifest, two, exact: for from:, or two requirements, a URL
 # that is not the repository's or differs from it by .git, a version that is not the newest
-# release's, a changelog that cannot be read, that has no release heading or whose newest
-# heading is not a release date; a Package.resolved with the approved pin, and with it of
+# release's; a Package.resolved with the approved pin, and with it of
 # another major, revision, kind or location, with an extra pin, no pin, the copy twice,
 # a format other than 2 and 3, or that is not a resolution at all. A reader changed to pass one of
 # these fails the self-test. It does not run the shell around the readers: the lines that set
@@ -500,13 +499,26 @@ probe_git() {
         -c core.excludesFile=/dev/null \
         "$@"
 }
+# The version of the newest release is read by `devkit check-release --latest`, through the wrapper
+# of this repository, which prints "<version> <date>". A heading that is not of the form
+# '## [x.y.z] - YYYY-MM-DD', and a changelog with no release heading, end it with status 1 and a
+# message on standard error. A changelog that cannot be read ends it with 2: the check could not
+# be made, which is no finding, so this script ends with 2 as well.
+LATEST_STATUS=0
+LATEST="$("$ROOT/Scripts/check-release.sh" --latest "$ROOT/CHANGELOG.md")" || LATEST_STATUS=$?
+if [ "$LATEST_STATUS" -gt 1 ]; then
+    echo "check-manifest: devkit check-release --latest could not read CHANGELOG.md (status $LATEST_STATUS)" >&2
+    exit "$LATEST_STATUS"
+fi
 # Writes the consumer's manifest, and prints the version the README asks for and the name of the copy.
-if ! ANSWER="$(python3 - "$ROOT/README.md" "$PROBE" "$REPOSITORY_URL" "$ROOT/CHANGELOG.md" <<'PY'
+if [ "$LATEST_STATUS" -eq 1 ]; then
+    FAILED=1
+elif ! ANSWER="$(python3 - "$ROOT/README.md" "$PROBE" "$REPOSITORY_URL" "${LATEST%% *}" <<'PY'
 # readme-consumer
 import re
 import sys
 
-readme, probe, repository, changelog = sys.argv[1:5]
+readme, probe, repository, newest = sys.argv[1:5]
 blocks = re.findall(r"^```swift\n(.*?)^```$", open(readme, encoding="utf-8").read(), re.S | re.M)
 manifests = [block for block in blocks if "Package(" in block]
 if len(manifests) != 1:
@@ -515,27 +527,11 @@ requirements = re.findall(r'\.package\(url: "([^"]+)", from: "([^"]+)"\)', manif
 if len(requirements) != 1:
     sys.exit("check-manifest: the manifest of README.md does not ask for the package with url: and from:")
 url, version = requirements[0]
-try:
-    with open(changelog, encoding="utf-8") as handle:
-        history = handle.read()
-except (OSError, ValueError) as error:
-    sys.exit(f"check-manifest: {changelog} cannot be read: {error}")
-# The version is that of the newest release heading, '## [x.y.z] - YYYY-MM-DD'. A heading with
-# nothing after its bracket, such as Unreleased, is passed over: it is a normal state between two
-# releases, and a tag is not there before the release, in a shallow clone, or in a pull request
-# from a fork. Any other heading is a release heading and must have that form: one that is passed
-# over for a space or a note after its date would let an older release stand in for the newest.
-headings = re.findall(r"^ {0,3}## \[[^\]\n]*\][ \t]*[^ \t\n].*$", history, re.M)
-release = re.fullmatch(r"## \[([0-9]+\.[0-9]+\.[0-9]+)\] - [0-9]{4}-[0-9]{2}-[0-9]{2}", headings[0]) if headings else None
 problems = []
 if url != repository:
     problems.append(f"README.md installs from {url}, the repository of the package is {repository}")
-if not headings:
-    problems.append("CHANGELOG.md has no release heading of the form '## [x.y.z] - YYYY-MM-DD'")
-elif not release:
-    problems.append(f"the newest release heading of CHANGELOG.md is not of the form '## [x.y.z] - YYYY-MM-DD': '{headings[0]}'")
-elif version != release.group(1):
-    problems.append(f"README.md asks for version {version}, the newest release heading of CHANGELOG.md is {release.group(1)}")
+if version != newest:
+    problems.append(f"README.md asks for version {version}, the newest release heading of CHANGELOG.md is {newest}")
 if problems:
     sys.exit("\n".join(f"check-manifest: {problem}" for problem in problems))
 # SwiftPM names a package it fetches after the last component of its URL.
