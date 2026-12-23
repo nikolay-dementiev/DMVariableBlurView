@@ -335,6 +335,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # check-manifest.sh reads the newest changelog heading with devkit, so this job needs the
+      # tools build as the jobs that run the other scripts do.
+      - name: Restore the tools build
+        uses: ./.github/actions/tools-cache
       # A check that never fails looks the same as a clean tree, so its readers are tried on texts
       # that must fail before they are trusted with the real ones.
       - name: Check the readers of the manifest, of the README and of Package.resolved
