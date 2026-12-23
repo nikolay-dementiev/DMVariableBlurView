@@ -38,7 +38,7 @@ of semantic versioning that allows a patch release for a fix of a bug.
 | Raising the minimum version of a dependency within the same major | additive or breaking, see below | minor or major |
 | Raising the iOS floor to iOS 18, the one exception of "Toolchain and platforms" | breaking, by exception | minor |
 | Raising any other platform floor | breaking | major |
-| A CI or tool pin that leaves the compiler of the `api` job alone, such as a runner image or the SwiftLint version | none | patch, or no release |
+| A CI or tool pin that leaves the compiler of the API checks of the `checks` job alone, such as a runner image or the SwiftLint version | none | patch, or no release |
 | A pure refactor | none | patch, or no release |
 | A crash that stops happening | breaking | major |
 
@@ -60,7 +60,7 @@ listed by `WRAPPERS` in `devkit.conf` forward to, but it is a package of its own
 manifest at the root of a dependency only, so a consumer of this package does not fetch DMDevKit,
 and the root manifest that this policy and `Scripts/check-manifest.sh` govern does not change.
 
-Who checks. The `api` job of CI runs `Scripts/check-api.sh --self-test` and `Scripts/check-api.sh`
+Who checks. The API steps of the `checks` job of CI run `Scripts/check-api.sh --self-test` and `Scripts/check-api.sh`
 on every pull request and fails it when the public interface differs from the baseline; on a pull
 request it also writes to the job summary the delta against the base of the pull request.
 `Scripts/check-release.sh` runs on the version tag, and before it by whoever releases. The previous
@@ -89,7 +89,7 @@ case of a public enum, a protocol requirement added without a default implementa
 overload that makes an existing call ambiguous as breaking, and says that a requirement with a
 default implementation is additive only when its name is new to the protocol and to its
 extensions; it cannot see which of them an added line is, and the review above decides.
-`Scripts/check-release.sh --self-test`, which the `api` job runs, tries the decisions of the script
+`Scripts/check-release.sh --self-test`, which the API steps of the `checks` job run, tries the decisions of the script
 (DMDevKit's, since the script forwards to it) on scratch repositories. The script cannot tell a line that a new compiler reworded
 from a line that the code changed, so both count. It does not see the order of the cases of an enum
 or the statements in the body of an inlinable function (the package has no inlinable function
