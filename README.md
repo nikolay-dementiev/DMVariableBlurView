@@ -468,6 +468,15 @@ swift run --package-path Tools devkit prepare-simulator "iPhone 17" 26.5
 </details>
 
 <details>
+<summary><code>devkit launch-example</code>: starts the example app on a booted simulator (its UDID comes from <code>prepare-simulator</code>) and can save a screenshot</summary>
+
+```sh
+swift run --package-path Tools devkit launch-example --udid "$UDID" --screenshot example.png -- -uiTestScene configured -direction top -maxBlurRadius 12 -startOffset 0.3
+```
+
+</details>
+
+<details>
 <summary><code>devkit check-api</code>: compares the public interface with the baseline</summary>
 
 ```sh

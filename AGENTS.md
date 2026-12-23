@@ -11,6 +11,8 @@ details are in [ENGINEERING.md](ENGINEERING.md) and [CONTRIBUTING.md](CONTRIBUTI
   fails on.
 - Keep the build free of warnings, and run `Scripts/lint.sh`, `Scripts/check-lint-contract.sh`,
   `Scripts/check-api.sh` and `Scripts/check-manifest.sh` before a pull request.
+- To see the example app run, boot a simulator with `Scripts/prepare-simulator.sh` and start the
+  app on it with `Scripts/launch-example.sh --udid <udid> --screenshot <file.png>`.
 - Library code never stops its host: no `fatalError`, no force unwrap, no `try!` and no `as!`.
 - A new private name of the system is the maintainer's decision: name it in the pull request, and
   add it to the lists in the README and in the article How the blur works.
