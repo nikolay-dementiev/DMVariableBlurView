@@ -73,6 +73,10 @@ jobs:
       # answer. DMDevKit's own CI tries the rules of the decision.
       - name: Check the change filter
         run: .dmdevkit/Sources/devkit/Resources/run.sh ci-changes --check-workflow
+      # The release workflow calls a workflow of DMDevKit. A commit that is not 40 lowercase
+      # hexadecimal characters, such as a tag or a branch, would run whatever it names at the time.
+      - name: Check that the release workflow pins what it calls
+        run: .dmdevkit/Sources/devkit/Resources/run.sh ci-changes --check-pins .github/workflows/release.yml
       # The command lists the paths in this log, and a rename lists both: the old one may be code
       # that the new one hides. A diff that fails is a warning and runs every job, so that a diff
       # that always fails does not end the saving with no sign. The base is the one a pull request
