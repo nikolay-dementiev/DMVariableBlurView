@@ -113,8 +113,10 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.light != 'skip' }}
     runs-on: macos-26
-    # Twice the sum of the medians of the four old jobs, 6 minutes, and no less than 20.
-    timeout-minutes: 20
+    # The four old jobs took 6 minutes together at the median. The limit is far above that on
+    # purpose: a slow machine with a cold cache must not turn a run red, and a limit that is not
+    # reached costs nothing.
+    timeout-minutes: 30
     env:
       # The one compiler of the interface text of the api check, and of every other check here.
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
